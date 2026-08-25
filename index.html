@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>오늘 뭐 먹지? — 메뉴 룰렛 &amp; 건강 한끼 추천</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>" />
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <div class="brand">
+      <span class="brand-mark">🎡</span>
+      <div>
+        <h1>오늘 뭐 먹지?</h1>
+        <p class="brand-sub">메뉴 룰렛 &amp; 영양 균형 한끼 설계</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-tab="roulette">🎯 메뉴 룰렛</button>
+      <button class="tab" role="tab" data-tab="healthy">🥗 건강 한끼 추천</button>
+      <button class="tab" role="tab" data-tab="about">📚 영양 기준</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ══════════════════ TAB 1 : 메뉴 룰렛 ══════════════════ -->
+<section id="panel-roulette" class="panel active">
+
+  <div class="card filter-card">
+    <div class="card-head">
+      <h2>🔎 룰렛에 올릴 메뉴 고르기</h2>
+      <span class="pool-count" id="poolCount">—</span>
+    </div>
+
+    <div class="filter-row">
+      <label class="filter-label">종류</label>
+      <div class="chips" id="catChips"></div>
+    </div>
+
+    <div class="filter-row">
+      <label class="filter-label">제외할 알레르기 · 재료</label>
+      <div class="chips small" id="allergenChips"></div>
+    </div>
+
+    <div class="filter-row split">
+      <div class="field">
+        <label for="maxKcal">최대 열량 <b id="maxKcalOut">1000 kcal</b></label>
+        <input type="range" id="maxKcal" min="300" max="1000" step="50" value="1000" />
+      </div>
+      <div class="field">
+        <label for="maxNa">최대 나트륨 <b id="maxNaOut">3000 mg</b></label>
+        <input type="range" id="maxNa" min="600" max="3000" step="100" value="3000" />
+      </div>
+      <div class="field toggles">
+        <label class="switch"><input type="checkbox" id="noSpicy" /><span>매운 메뉴 빼기</span></label>
+        <label class="switch"><input type="checkbox" id="vegOnly" /><span>채식만</span></label>
+        <label class="switch"><input type="checkbox" id="healthyBias" /><span>건강점수 70+ 만</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="wheel-layout">
+    <div class="card wheel-card">
+      <div class="wheel-stage">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="720" height="720"></canvas>
+        <button id="spinBtn" class="spin-hub">SPIN</button>
+      </div>
+      <div class="wheel-actions">
+        <button class="btn ghost" id="reshuffleBtn">🔀 후보 다시 뽑기</button>
+        <button class="btn primary" id="spinBtn2">🎯 룰렛 돌리기</button>
+      </div>
+      <p class="hint" id="wheelHint">필터로 후보를 좁힌 뒤 룰렛을 돌려보세요. 최대 12개가 판에 올라갑니다.</p>
+    </div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="empty-state" id="resultEmpty">
+        <div class="empty-emoji">🍽️</div>
+        <p>룰렛을 돌리면 메뉴의<br />열량 · 영양소 분석이 여기에 나타납니다.</p>
+      </div>
+      <div id="resultBody" hidden></div>
+    </div>
+  </div>
+
+  <div class="card history-card">
+    <div class="card-head"><h2>🕘 최근 뽑은 메뉴</h2>
+      <button class="btn tiny ghost" id="clearHistory">비우기</button></div>
+    <div id="historyList" class="history-list"><p class="muted">아직 기록이 없습니다.</p></div>
+  </div>
+</section>
+
+<!-- ══════════════════ TAB 2 : 건강 한끼 추천 ══════════════════ -->
+<section id="panel-healthy" class="panel">
+
+  <div class="card">
+    <div class="card-head">
+      <h2>🧮 내 한 끼 목표 계산</h2>
+      <span class="badge">Mifflin–St Jeor + 2025 KDRIs</span>
+    </div>
+
+    <div class="profile-grid">
+      <div class="field">
+        <label>성별</label>
+        <div class="seg" id="sexSeg">
+          <button data-v="male" class="active">남성</button>
+          <button data-v="female">여성</button>
+        </div>
+      </div>
+      <div class="field"><label for="age">나이</label><input type="number" id="age" value="30" min="10" max="99" /></div>
+      <div class="field"><label for="height">키 (cm)</label><input type="number" id="height" value="172" min="120" max="220" /></div>
+      <div class="field"><label for="weight">체중 (kg)</label><input type="number" id="weight" value="68" min="30" max="200" /></div>
+      <div class="field">
+        <label for="activity">활동량</label>
+        <select id="activity">
+          <option value="1.2">거의 앉아서 생활</option>
+          <option value="1.375" selected>주 1–3회 가벼운 운동</option>
+          <option value="1.55">주 3–5회 중간 강도</option>
+          <option value="1.725">주 6–7회 고강도</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="goal">목표</label>
+        <select id="goal">
+          <option value="balance" selected>균형 유지</option>
+          <option value="diet">체중 감량</option>
+          <option value="muscle">근육 증가</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mealShare">이 끼니 비중 <b id="mealShareOut">33%</b></label>
+        <input type="range" id="mealShare" min="20" max="45" step="1" value="33" />
+      </div>
+      <div class="field wide">
+        <label>제외할 알레르기 · 재료</label>
+        <div class="chips small" id="hAllergenChips"></div>
+      </div>
+      <div class="field wide toggles">
+        <label class="switch"><input type="checkbox" id="hVegOnly" /><span>채식 식단으로</span></label>
+        <label class="switch"><input type="checkbox" id="hLowNa" /><span>저염 우선</span></label>
+      </div>
+    </div>
+
+    <div class="target-strip" id="targetStrip"></div>
+
+    <div class="wheel-actions center">
+      <button class="btn primary big" id="composeBtn">🥗 건강 한끼 룰렛 돌리기</button>
+      <button class="btn ghost" id="composeAgain">🔁 다른 조합</button>
+    </div>
+  </div>
+
+  <div id="mealResult" class="meal-result" hidden></div>
+
+  <div class="card" id="mealEmptyCard">
+    <div class="empty-state">
+      <div class="empty-emoji">🥦</div>
+      <p>목표를 설정하고 룰렛을 돌리면<br />
+        <b>탄수화물 · 단백질 · 지방</b> 에너지비율과 <b>비타민 · 무기질</b> 충족률을 맞춘<br />
+        한 상 차림을 조합해 드립니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ TAB 3 : 영양 기준 ══════════════════ -->
+<section id="panel-about" class="panel">
+  <div class="card">
+    <h2>📐 이 앱이 쓰는 기준</h2>
+
+    <h3>1. 에너지적정비율 — 2025 한국인 영양소 섭취기준(KDRIs)</h3>
+    <table class="ref-table">
+      <thead><tr><th>영양소</th><th>2020 기준</th><th>2025 기준 (적용)</th></tr></thead>
+      <tbody>
+        <tr><td>탄수화물</td><td>55–65 %</td><td><b>50–65 %</b></td></tr>
+        <tr><td>단백질</td><td>7–20 %</td><td><b>10–20 %</b></td></tr>
+        <tr><td>지방</td><td>15–30 %</td><td><b>15–30 %</b></td></tr>
+        <tr><td>총당류</td><td>10–20 % 이내</td><td><b>20 % 이내</b> (첨가당 10 % 이내)</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">2025 개정에서 탄수화물 하한이 50 %로 내려가고 단백질 하한이 10 %로 올라갔습니다. 룰렛 결과의 초록 밴드가 이 범위입니다.</p>
+
+    <h3>2. 1일 영양성분 기준치 — 식약처 표시기준 (2,000 kcal)</h3>
+    <div class="dv-grid" id="dvGrid"></div>
+    <p class="muted">한 끼 기준은 위 값의 <b>1/3(약 33 %)</b>을 목표로 계산합니다. 나트륨은 한 끼 <b>667 mg</b> 이하를 이상적으로 봅니다.</p>
+
+    <h3>3. 건강 점수 산정</h3>
+    <ul class="score-legend">
+      <li><span class="dot c1"></span><b>40점</b> — 탄·단·지 에너지비율이 KDRIs 범위 안에 있는가</li>
+      <li><span class="dot c2"></span><b>25점</b> — 나트륨 (한 끼 667 mg 기준 초과 시 감점)</li>
+      <li><span class="dot c3"></span><b>20점</b> — 비타민 A·C·D, 칼슘·철·칼륨 충족률 (각 33 % 목표)</li>
+      <li><span class="dot c4"></span><b>15점</b> — 식이섬유 (한 끼 8 g 목표)</li>
+    </ul>
+
+    <h3>4. 데이터 출처</h3>
+    <ul class="src-list">
+      <li><a href="https://various.foodsafetykorea.go.kr/nutrient/" target="_blank" rel="noopener">식품안전나라 식품영양성분 데이터베이스 (K-FIND)</a></li>
+      <li><a href="https://www.mfds.go.kr/brd/m_231/view.do?seq=33042" target="_blank" rel="noopener">식품의약품안전처 「외식 영양성분 자료집」 (총 487종)</a></li>
+      <li><a href="https://koreanfood.rda.go.kr/kfi/fct/fctFoodSrch/list" target="_blank" rel="noopener">농촌진흥청 국가표준식품성분표</a></li>
+      <li><a href="https://www.mohw.go.kr/board.es?mid=a10503010100&amp;bid=0027&amp;act=view&amp;list_no=1488441" target="_blank" rel="noopener">보건복지부 — 2025 한국인 영양소 섭취기준 개정 보도자료</a></li>
+      <li><a href="https://www.data.go.kr/data/15100070/standard.do" target="_blank" rel="noopener">공공데이터포털 — 전국통합식품영양성분정보(음식) 표준데이터</a></li>
+    </ul>
+    <p class="disclaimer">⚠️ 수록된 수치는 위 자료를 바탕으로 한 <b>1인분 대표 추정치</b>입니다. 식당·조리법·양에 따라 실제 값은 크게 달라질 수 있으며, 질병 치료나 임상 영양 목적의 판단에는 사용하지 마세요.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>영양 기준 · 2025 한국인 영양소 섭취기준(KDRIs) / 식약처 1일 영양성분 기준치 · 데이터는 참고용 추정치입니다.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
